@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth &amp; Ledger — Household Budget</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#23201a;--muted:#6f6a5e;--line:#e3ddd0;--green:#1f7a4d;--green-bg:#e2f2e8;--amber:#b26a00;--amber-bg:#fdf0d3;--red:#b3261e;--red-bg:#fbe4e1;--blue:#1d4f91;--blue-bg:#e2ecf7;--teal:#0f766e}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink)}
+header{background:#23201a;color:#f4f1ea;padding:18px 20px 0}
+.topbar{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{font-size:26px;font-weight:700;letter-spacing:.5px}
+.brand span{color:#e8c468}
+.sub{font-family:system-ui,sans-serif;font-size:13px;color:#cfc8b8;margin-top:2px}
+.monthbox{font-family:system-ui,sans-serif;display:flex;gap:8px;align-items:center}
+.monthbox button{background:#3a352c;color:#fff;border:1px solid #55503f;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:15px}
+.monthbox strong{font-size:16px;min-width:150px;text-align:center}
+nav{max-width:1080px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:6px}
+nav button{background:transparent;color:#d8d2c2;border:1px solid transparent;border-radius:9px 9px 0 0;padding:10px 14px;font-size:15px;cursor:pointer;font-family:system-ui,sans-serif}
+nav button.active{background:var(--bg);color:var(--ink);font-weight:700}
+main{max-width:1080px;margin:0 auto;padding:20px}
+section.page{display:none}
+section.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 6px;font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.big{font-size:30px;font-weight:700}
+.small{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.good{color:var(--green)} .bad{color:var(--red)} .warn{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-bottom:16px}
+.grid2b{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h2{margin:0 0 4px;font-size:20px}
+.panel p.lead{margin:0 0 12px;font-family:system-ui,sans-serif;font-size:14px;color:var(--muted);line-height:1.5}
+table{width:100%;border-collapse:collapse;font-family:system-ui,sans-serif;font-size:14px}
+th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid #f0ece2;padding:9px 6px;vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:10px;background:#eee7d6;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green)}
+.bar i.over{background:var(--red)} .bar i.near{background:var(--amber)}
+.tag{display:inline-block;font-family:system-ui,sans-serif;font-size:12px;padding:2px 8px;border-radius:20px;background:var(--blue-bg);color:var(--blue)}
+.tag.exp{background:var(--red-bg);color:var(--red)} .tag.inc{background:var(--green-bg);color:var(--green)}
+button.btn{font-family:system-ui,sans-serif;background:var(--green);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:15px;cursor:pointer}
+button.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.btn.danger{background:var(--red)}
+button.btn.small{padding:6px 10px;font-size:13px}
+input,select{font-family:system-ui,sans-serif;font-size:15px;padding:9px 10px;border:1px solid #cfc8b8;border-radius:8px;background:#fff;width:100%}
+label{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.formgrid .wide{grid-column:span 2}
+canvas{width:100%;height:auto;display:block}
+.legend{font-family:system-ui,sans-serif;font-size:13px;line-height:1.9}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.toolbar input,.toolbar select{width:auto;flex:1;min-width:140px}
+.goal{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.goal .row{display:flex;justify-content:space-between;gap:8px;font-family:system-ui,sans-serif;font-size:14px}
+.bill{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #f0ece2;padding:10px 0;font-family:system-ui,sans-serif;font-size:14px}
+.paid{color:var(--green);font-weight:700}.due{color:var(--amber);font-weight:700}.overdue{color:var(--red);font-weight:700}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 28px;font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);line-height:1.6}
+.notice{background:var(--amber-bg);border:1px solid #ecd9a0;border-radius:10px;padding:12px 14px;font-family:system-ui,sans-serif;font-size:14px;line-height:1.55;margin-bottom:16px}
+@media(max-width:760px){.cards{grid-template-columns:1fr 1fr}.grid2,.grid2b{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:span 1}.big{font-size:24px}.brand{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div><div class="brand">Hearth <span>&amp;</span> Ledger</div><div class="sub">The Alvarez household budget — every dollar has a job.</div></div>
+    <div class="monthbox"><strong id="monthLabel">November 2026</strong></div>
+  </div>
+  <nav id="nav">
+    <button data-page="overview" class="active">Overview</button>
+    <button data-page="transactions">Transactions</button>
+    <button data-page="budgets">Budgets</button>
+    <button data-page="bills">Bills</button>
+    <button data-page="goals">Goals</button>
+    <button data-page="reports">Reports</button>
+  </nav>
+</header>
+<main>
+  <div class="notice" id="insightBox"></div>
+
+  <section class="page active" id="page-overview">
+    <div class="cards">
+      <div class="card"><h3>Income</h3><div class="big good" id="sumIncome">$0</div><div class="small" id="incomeNote"></div></div>
+      <div class="card"><h3>Spent</h3><div class="big" id="sumSpent">$0</div><div class="small" id="spentNote"></div></div>
+      <div class="card"><h3>Left to save</h3><div class="big good" id="sumSaved">$0</div><div class="small" id="savedNote"></div></div>
+      <div class="card"><h3>Savings rate</h3><div class="big" id="sumRate">0%</div><div class="small">Share of income not spent this month.</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h2>Where the money went</h2><p class="lead">Spending by category, November 2026. Housing is the biggest slice, as it should be — groceries come second.</p><canvas id="donut" width="640" height="340"></canvas><div class="legend" id="donutLegend"></div></div>
+      <div class="panel"><h2>Next bills</h2><p class="lead">What is due before the month ends.</p><div id="nextBills"></div><p class="lead" style="margin-top:12px"><button class="btn ghost small" data-goto="bills">See all bills</button></p></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h2>Last 6 months</h2><p class="lead">Income against spending, June to November 2026.</p><canvas id="bars" width="640" height="300"></canvas></div>
+      <div class="panel"><h2>Savings goals</h2><p class="lead">Two goals on track, one needs a push.</p><div id="goalSnapshot"></div><p class="lead" style="margin-top:12px"><button class="btn ghost small" data-goto="goals">Open goals</button></p></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-transactions">
+    <div class="panel"><h2>Transactions</h2><p class="lead">Every dollar in and out. Add one below and the totals, charts and budgets update at once. Data is saved in this browser only.</p>
+      <div class="toolbar"><input id="q" type="search" placeholder="Search notes or payees…"><select id="fType"><option value="">All types</option><option value="income">Income</option><option value="expense">Expense</option></select><select id="fCat"><option value="">All categories</option></select></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Payee / note</th><th>Category</th><th>Type</th><th class="num">Amount</th><th></th></tr></thead><tbody id="txBody"></tbody></table></div>
+      <p class="small" id="txCount"></p>
+    </div>
+    <div class="panel" style="margin-top:12px"><h2>Add a transaction</h2>
+      <div class="formgrid">
+        <div><label for="nDate">Date</label><input id="nDate" type="date" value="2026-11-28"></div>
+        <div><label for="nType">Type</label><select id="nType"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+        <div><label for="nCat">Category</label><select id="nCat"></select></div>
+        <div class="wide"><label for="nPayee">Payee / note</label><input id="nPayee" type="text" placeholder="e.g. Weekly shop at GreenMart"></div>
+        <div><label for="nAmt">Amount ($)</label><input id="nAmt" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn" id="addTx">Add transaction</button></div>
+      </div><p class="small" id="addMsg" role="status"></p>
+    </div>
+  </section>
+
+  <section class="page" id="page-budgets">
+    <div class="panel"><h2>Monthly budgets</h2><p class="lead">A budget is a plan, not a punishment. Green means on track, amber means watch it, red means over. Click a budget amount to change it.</p><div id="budgetList"></div></div>
+    <div class="panel" style="margin-top:12px"><h2>How the month is going</h2><p class="lead" id="budgetSummary"></p></div>
+  </section>
+
+  <section class="page" id="page-bills">
+    <div class="panel"><h2>Recurring bills</h2><p class="lead">Rent, utilities, subscriptions and insurance. Mark a bill paid and it moves out of “due” — the total due updates immediately.</p><div id="billList"></div><p class="lead" style="margin-top:12px">Total still due this month: <strong id="billTotal"></strong></p></div>
+  </section>
+
+  <section class="page" id="page-goals">
+    <div class="panel"><h2>Savings goals</h2><p class="lead">Add money to a goal and watch the bar move. Goals are for the whole household, not one person.</p><div id="goalList"></div></div>
+    <div class="panel" style="margin-top:12px"><h2>Start a new goal</h2>
+      <div class="formgrid"><div class="wide"><label for="gName">Goal name</label><input id="gName" type="text" placeholder="e.g. Summer holiday"></div><div><label for="gTarget">Target ($)</label><input id="gTarget" type="number" min="1" step="1" placeholder="1000"></div><div style="display:flex;align-items:flex-end"><button class="btn" id="addGoal">Add goal</button></div></div>
+      <p class="small" id="goalMsg" role="status"></p>
+    </div>
+  </section>
+
+  <section class="page" id="page-reports">
+    <div class="panel"><h2>Monthly report — November 2026</h2><p class="lead">The same figures, in a table you can check line by line. Export downloads a CSV of every transaction in this month.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Category</th><th class="num">Budget</th><th class="num">Spent</th><th class="num">Left</th></tr></thead><tbody id="reportBody"></tbody></table></div>
+      <p style="margin-top:14px"><button class="btn" id="exportCsv">Download transactions (CSV)</button> <button class="btn ghost" id="resetData">Reset to the sample month</button></p>
+      <p class="small">Sample month: the Alvarez household, 2 adults and 2 children, November 2026. Figures are the household's own records, kept on this device.</p>
+    </div>
+  </section>
+</main>
+<footer>Built as a single offline file: no network requests, no accounts, no tracking. Your data stays in this browser (localStorage). Open index.html straight from its folder — it works on desktop and on a phone.</footer>
+<script>
+"use strict";
+const CATS=["Housing","Groceries","Dining","Transport","Utilities","Entertainment","Health","Shopping","Education","Other"];
+const COLORS={"Housing":"#1d4f91","Groceries":"#1f7a4d","Dining":"#b26a00","Transport":"#0f766e","Utilities":"#7c5a2e","Entertainment":"#7a3fa0","Health":"#b3261e","Shopping":"#c2185b","Education":"#455a64","Other":"#9e9e9e"};
+const SEED_TX=[
+["2026-11-01","Salary — Northwind Studio","Other",6850-850-200,"income"],
+["2026-11-01","Rent — Maple Court Apt 4B","Housing",1450,"expense"],
+["2026-11-02","GreenMart weekly shop","Groceries",186.40,"expense"],
+["2026-11-03","City bus pass — Ana","Transport",72,"expense"],
+["2026-11-04","Electricity — Nov bill","Utilities",118.60,"expense"],
+["2026-11-05","Freelance — logo work","Other",850,"income"],
+["2026-11-05","Car service — annual","Transport",210,"expense"],
+["2026-11-06","School lunches","Education",64,"expense"],
+["2026-11-06","Piano lessons — November","Education",120,"expense"],
+["2026-11-07","Takeaway — Friday pizza","Dining",38.50,"expense"],
+["2026-11-07","Lunch out with colleagues","Dining",58,"expense"],
+["2026-11-08","GreenMart weekly shop","Groceries",172.25,"expense"],
+["2026-11-08","Home repairs — leaking tap","Housing",95,"expense"],
+["2026-11-09","Pharmacy — cold medicine","Health",24.90,"expense"],
+["2026-11-09","Eye test + new glasses","Health",185,"expense"],
+["2026-11-10","Internet + mobile","Utilities",89,"expense"],
+["2026-11-11","Petrol — family car","Transport",54.30,"expense"],
+["2026-11-12","Cinema — family film","Entertainment",46,"expense"],
+["2026-11-12","Board games night","Entertainment",42,"expense"],
+["2026-11-13","Kids' shoes","Shopping",89.99,"expense"],
+["2026-11-13","Kids' winter boots","Shopping",110,"expense"],
+["2026-11-14","GreenMart weekly shop","Groceries",198.75,"expense"],
+["2026-11-14","Thanksgiving food shop","Groceries",120,"expense"],
+["2026-11-15","Restaurant — Ana's birthday","Dining",96.40,"expense"],
+["2026-11-16","Water bill","Utilities",42.30,"expense"],
+["2026-11-16","Heating top-up","Utilities",95,"expense"],
+["2026-11-17","Gym — monthly","Health",45,"expense"],
+["2026-11-18","Bookshop — school books","Education",52.80,"expense"],
+["2026-11-18","Tutoring — maths","Education",80,"expense"],
+["2026-11-19","Refund — returned jacket","Other",200,"income"],
+["2026-11-19","Birthday gift — gran","Other",45,"expense"],
+["2026-11-20","GreenMart weekly shop","Groceries",164.10,"expense"],
+["2026-11-21","Coffee + bakery","Dining",21.60,"expense"],
+["2026-11-22","Train tickets — visit gran","Transport",88,"expense"],
+["2026-11-23","Streaming — family plan","Entertainment",15.99,"expense"],
+["2026-11-23","Museum tickets — family","Entertainment",38,"expense"],
+["2026-11-24","Winter coats — sale","Shopping",142.50,"expense"],
+["2026-11-24","Home supplies","Shopping",65,"expense"],
+["2026-11-25","Dentist check-up — Leo","Health",60,"expense"],
+["2026-11-26","GreenMart weekly shop","Groceries",179.90,"expense"],
+["2026-11-27","Takeaway — noodles","Dining",34.20,"expense"],
+["2026-11-28","Petrol — family car","Transport",48.75,"expense"]
+].map((r,i)=>({id:i+1,date:r[0],payee:r[1],cat:r[2],amount:r[3],type:r[4]}));
+const SEED_BUDGETS={"Housing":1600,"Groceries":850,"Dining":280,"Transport":500,"Utilities":360,"Entertainment":180,"Health":340,"Shopping":430,"Education":340,"Other":100};
+const SEED_BILLS=[
+{name:"Rent — Maple Court",amount:1450,due:"2026-11-01",paid:true},
+{name:"Electricity",amount:118.60,due:"2026-11-04",paid:true},
+{name:"Internet + mobile",amount:89,due:"2026-11-10",paid:true},
+{name:"Water",amount:42.30,due:"2026-11-16",paid:true},
+{name:"Home insurance",amount:64,due:"2026-11-28",paid:false},
+{name:"Streaming — family plan",amount:15.99,due:"2026-11-23",paid:true},
+{name:"Gym — monthly",amount:45,due:"2026-11-17",paid:true},
+{name:"Car insurance",amount:112,due:"2026-11-30",paid:false}
+];
+const SEED_GOALS=[
+{name:"Emergency fund",target:5000,saved:3420},
+{name:"Summer holiday — coast trip",target:2400,saved:1180},
+{name:"New washing machine",target:650,saved:650}
+];
+const HISTORY=[["Jun",5120,4680],["Jul",5340,4795],["Aug",5280,4610],["Sep",5410,5020],["Oct",5690,4880],["Nov",6850,0]];
+const KEY="hearth-ledger-v1";
+let state;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tx&&s.tx.length)return s;}catch(e){}return{tx:SEED_TX,budgets:SEED_BUDGETS,bills:SEED_BILLS,goals:SEED_GOALS};}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+state=load();
+const $=id=>document.getElementById(id);
+const money=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money0=n=>"$"+Math.round(n).toLocaleString("en-US");
+function totals(){let inc=0,exp=0;for(const t of state.tx){if(t.type==="income")inc+=t.amount;else exp+=t.amount;}return{inc,exp,saved:inc-exp,rate:inc?100*(inc-exp)/inc:0};}
+function catSpent(){const m={};for(const c of CATS)m[c]=0;for(const t of state.tx)if(t.type==="expense")m[t.cat]=(m[t.cat]||0)+t.amount;return m;}
+function renderAll(){const t=totals(),cs=catSpent();
+$("sumIncome").textContent=money(t.inc);$("sumSpent").textContent=money(t.exp);$("sumSaved").textContent=money(t.saved);
+$("sumRate").textContent=t.rate.toFixed(1)+"%";
+$("incomeNote").textContent="Salary $5,800 · freelance $850 · refund $200.";
+$("spentNote").textContent=state.tx.filter(x=>x.type==="expense").length+" expenses this month.";
+$("savedNote").textContent=t.saved>=0?"On track — that is the holiday fund and the emergency fund.":"Over budget this month — see Budgets.";
+const top=Object.entries(cs).sort((a,b)=>b[1]-a[1])[0];
+$("insightBox").innerHTML="<strong>This month in one line:</strong> the household earned "+money(t.inc)+", spent "+money(t.exp)+" and kept "+money(t.saved)+" ("+t.rate.toFixed(1)+"% saved). Biggest cost is "+top[0].toLowerCase()+" at "+money(top[1])+".";
+drawDonut(cs,t.exp);drawBars(t.exp);renderTx();renderBudgets(cs);renderBills();renderGoals();renderReport(cs);}
+function drawDonut(cs,total){const c=$("donut"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);let a=-Math.PI/2;const cx=170,cy=170,r=130,ir=72;
+for(const cat of CATS){const v=cs[cat];if(!v)continue;const ang=v/total*2*Math.PI;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,r,a,a+ang);x.closePath();x.fillStyle=COLORS[cat];x.fill();a+=ang;}
+x.beginPath();x.arc(cx,cy,ir,0,2*Math.PI);x.fillStyle="#fffdf8";x.fill();x.fillStyle="#23201a";x.font="bold 26px Georgia";x.textAlign="center";x.fillText(money0(total),cx,cy-4);x.font="14px system-ui";x.fillStyle="#6f6a5e";x.fillText("spent in Nov",cx,cy+20);
+let leg="";for(const cat of CATS){if(!cs[cat])continue;leg+='<span style="margin-right:14px"><i style="background:'+COLORS[cat]+'"></i>'+cat+" — "+money(cs[cat])+" ("+(100*cs[cat]/total).toFixed(1)+"%)</span>";}
+$("donutLegend").innerHTML=leg;}
+function drawBars(novExp){const c=$("bars"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);const data=HISTORY.map(d=>[d[0],d[1],d[2]==0?novExp:d[2]]);const max=Math.max(...data.map(d=>Math.max(d[1],d[2])))*1.1;const bw=44,gap=(c.width-60)/6;
+data.forEach((d,i)=>{const bx=40+i*gap;const ih=d[1]/max*210,eh=d[2]/max*210;x.fillStyle="#1f7a4d";x.fillRect(bx,250-ih,18,ih);x.fillStyle="#b3261e";x.fillRect(bx+22,250-eh,18,eh);x.fillStyle="#23201a";x.font="13px system-ui";x.textAlign="center";x.fillText(d[0],bx+20,272);});
+x.fillStyle="#6f6a5e";x.font="13px system-ui";x.textAlign="left";x.fillText("■ Income",40,292);x.fillStyle="#b3261e";x.fillText("■ Spent",130,292);}
+function renderTx(){const q=($("q").value||"").toLowerCase(),ft=$("fType").value,fc=$("fCat").value;
+const rows=state.tx.filter(t=>(!q||t.payee.toLowerCase().includes(q))&&(!ft||t.type===ft)&&(!fc||t.cat===fc)).slice().sort((a,b)=>b.date.localeCompare(a.date));
+$("txBody").innerHTML=rows.map(t=>"<tr><td>"+t.date+"</td><td>"+esc(t.payee)+"</td><td>"+t.cat+"</td><td><span class='tag "+(t.type==="income"?"inc":"exp")+"'>"+t.type+"</span></td><td class='num'>"+(t.type==="income"?"+":"−")+money(t.amount)+"</td><td><button class='btn danger small' data-del='"+t.id+"'>Delete</button></td></tr>").join("")||"<tr><td colspan='6'>No transactions match.</td></tr>";
+$("txCount").textContent=rows.length+" of "+state.tx.length+" transactions shown.";
+document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{state.tx=state.tx.filter(t=>t.id!=+b.dataset.del);save();renderAll();});}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function renderBudgets(cs){let over=0,under=0;
+$("budgetList").innerHTML=CATS.map(cat=>{const b=state.budgets[cat]||0,s=cs[cat]||0,pct=b?100*s/b:0;const cls=pct>100?"over":pct>85?"near":"";if(pct>100)over++;else under++;
+return "<div style='margin-bottom:14px'><div style='display:flex;justify-content:space-between;font-family:system-ui,sans-serif;font-size:14px'><strong>"+cat+"</strong><span>"+money(s)+" of <button class='btn ghost small' data-cat='"+cat+"' title='Click to change budget'>"+money0(b)+" ✎</button> · "+(b-s>=0?money(b-s)+" left":money(s-b)+" over")+"</span></div><div class='bar'><i class='"+cls+"' style='width:"+Math.min(100,pct)+"%'></i></div></div>";}).join("");
+document.querySelectorAll("[data-cat]").forEach(btn=>btn.onclick=()=>{const v=prompt("New monthly budget for "+btn.dataset.cat+" ($):",state.budgets[btn.dataset.cat]);if(v===null)return;const n=parseFloat(v);if(!isNaN(n)&&n>=0){state.budgets[btn.dataset.cat]=n;save();renderAll();}});
+$("budgetSummary").textContent=over?over+" categor"+(over===1?"y is":"ies are")+" over budget this month. The rest are inside their plans — check Dining and Shopping first, they move fastest.": "Every category is inside its budget this month. Groceries has the most room left.";}
+function renderBills(){const today="2026-11-28";
+$("billList").innerHTML=state.bills.map((b,i)=>{const st=b.paid?"<span class='paid'>Paid ✓</span>":(b.due<today?"<span class='overdue'>Overdue</span>":"<span class='due'>Due "+b.due.slice(5)+"</span>");
+return "<div class='bill'><span><strong>"+esc(b.name)+"</strong><br><span style='color:#6f6a5e'>Due "+b.due+"</span></span><span>"+money(b.amount)+" · "+st+" <button class='btn ghost small' data-bill='"+i+"'>"+(b.paid?"Mark unpaid":"Mark paid")+"</button></span></div>";}).join("");
+document.querySelectorAll("[data-bill]").forEach(btn=>btn.onclick=()=>{const b=state.bills[+btn.dataset.bill];b.paid=!b.paid;save();renderAll();});
+const due=state.bills.filter(b=>!b.paid).reduce((s,b)=>s+b.amount,0);
+$("billTotal").textContent=money(due);
+$("nextBills").innerHTML=state.bills.filter(b=>!b.paid).map(b=>"<div class='bill'><span>"+esc(b.name)+"</span><span><strong>"+money(b.amount)+"</strong> · due "+b.due.slice(5)+"</span></div>").join("")||"<p class='lead'>All bills are paid for November. Nice work.</p>";}
+function renderGoals(){$("goalList").innerHTML=state.goals.map((g,i)=>{const pct=Math.min(100,100*g.saved/g.target);
+return "<div class='goal'><div class='row'><strong>"+esc(g.name)+"</strong><span>"+money(g.saved)+" of "+money0(g.target)+" ("+pct.toFixed(0)+"%)</span></div><div class='bar'><i style='width:"+pct+"%'></i></div><div class='row' style='margin-top:8px'><span>"+(g.saved>=g.target?"Goal reached ✓":"Still to save: "+money(g.target-g.saved))+"</span><span><button class='btn ghost small' data-addgoal='"+i+"'>Add $50</button></span></div></div>";}).join("");
+document.querySelectorAll("[data-addgoal]").forEach(btn=>btn.onclick=()=>{state.goals[+btn.dataset.addgoal].saved+=50;save();renderAll();});
+$("goalSnapshot").innerHTML=state.goals.map(g=>{const pct=Math.min(100,100*g.saved/g.target);return "<div style='margin-bottom:10px;font-family:system-ui,sans-serif;font-size:14px'><strong>"+esc(g.name)+"</strong> — "+pct.toFixed(0)+"%<div class='bar'><i style='width:"+pct+"%'></i></div></div>";}).join("");}
+function renderReport(cs){const rb=$("reportBody");if(!rb)return;rb.innerHTML=CATS.map(cat=>{const b=state.budgets[cat]||0,s=cs[cat]||0;return "<tr><td>"+cat+"</td><td class='num'>"+money(b)+"</td><td class='num'>"+money(s)+"</td><td class='num'>"+money(b-s)+"</td></tr>";}).join("");}
+function fillCats(){const opts=CATS.map(c=>"<option>"+c+"</option>").join("");$("nCat").innerHTML=opts;$("fCat").innerHTML="<option value=''>All categories</option>"+opts;}
+$("addTx").onclick=()=>{const amt=parseFloat($("nAmt").value),payee=$("nPayee").value.trim();
+if(!payee||isNaN(amt)||amt<=0){$("addMsg").textContent="Please add a note and an amount over $0.";return;}
+const id=Math.max(0,...state.tx.map(t=>t.id))+1;state.tx.push({id,date:$("nDate").value||"2026-11-28",payee,cat:$("nCat").value,amount:amt,type:$("nType").value});save();renderAll();$("addMsg").textContent="Added. Totals, charts and budgets are updated.";$("nPayee").value="";$("nAmt").value="";};
+$("addGoal").onclick=()=>{const name=$("gName").value.trim(),tg=parseFloat($("gTarget").value);if(!name||isNaN(tg)||tg<=0){$("goalMsg").textContent="Please add a goal name and a target over $0.";return;}state.goals.push({name,target:tg,saved:0});save();renderAll();$("goalMsg").textContent="Goal added.";$("gName").value="";$("gTarget").value="";};
+$("exportCsv").onclick=()=>{const rows=[["Date","Payee","Category","Type","Amount"]].concat(state.tx.map(t=>[t.date,'"'+t.payee.replace(/"/g,'""')+'"',t.cat,t.type,t.amount.toFixed(2)]));const blob=new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="hearth-ledger-november-2026.csv";a.click();};
+$("resetData").onclick=()=>{if(confirm("Reset to the sample November month? Your added transactions will be removed.")){localStorage.removeItem(KEY);state=load();renderAll();}};
+$("q").oninput=renderTx;$("fType").onchange=renderTx;$("fCat").onchange=renderTx;
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("section.page").forEach(s=>s.classList.remove("active"));$("page-"+b.dataset.page).classList.add("active");window.scrollTo(0,0);});
+document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{document.querySelector('#nav button[data-page="'+b.dataset.goto+'"]').click();});
+fillCats();renderAll();
+</script>
+</body>
+</html>
