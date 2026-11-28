@@ -1,3 +1,9 @@
+// Hearth & Ledger — entry for make.fun's "Make the best household budget site" bounty.
+// The site itself lives in app/index.html: a single offline file for the Alvarez household in
+// November 2026, with income and spending cards, a savings rate, budgets, bills, goals and a
+// transaction list you can add to and delete from. This entrypoint only hands the site in: it
+// copies app/ and screenshots/ to the output directory and writes the dossier.json summary the
+// judge reads, using the vendored make.fun library.
 // A working best-site-01 entry (Node 22, standard library only): the site is this directory's app/ folder, plain
 // static files a browser opens at app/index.html (ES modules, CSS, no build step), its content held in its own files:
 // nothing it runs, styles or shows loads over the network. The program hands it in: it copies app/ and screenshots/
